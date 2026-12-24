@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { useDebouncedCallback } from 'use-debounce';
 import { fetchNotes } from '../../services/noteService';
+import EmptyState from '../EmptyState/EmptyState';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
 import Loader from '../Loader/Loader';
 import Modal from '../Modal/Modal';
@@ -20,7 +21,7 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data, isLoading, isError, isSuccess } = useQuery({
+  const { data, isLoading, isFetching, isError, isSuccess } = useQuery({
     queryKey: ['notes', search, page],
     queryFn: () => fetchNotes({ page, perPage: PER_PAGE, search }),
     placeholderData: keepPreviousData,
@@ -54,12 +55,12 @@ export default function App() {
         </button>
       </header>
 
-      {isLoading && <Loader />}
+      {(isLoading || (isFetching && !isError)) && <Loader />}
       {isError && (
         <ErrorMessage message="Could not load notes. Please try again later." />
       )}
       {notes.length > 0 && <NoteList notes={notes} />}
-      {isSuccess && notes.length === 0 && <ErrorMessage message="No notes found" />}
+      {isSuccess && notes.length === 0 && <EmptyState message="No notes found" />}
 
       {isModalOpen && (
         <Modal onClose={closeModal}>

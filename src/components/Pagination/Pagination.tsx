@@ -1,5 +1,11 @@
-import ReactPaginate from 'react-paginate';
+import ReactPaginateModule from 'react-paginate';
 import css from './Pagination.module.css';
+
+// react-paginate ships CommonJS; Vite's dev server can hand over the whole module object
+type ReactPaginateType = typeof ReactPaginateModule;
+const ReactPaginate =
+  (ReactPaginateModule as unknown as { default?: ReactPaginateType }).default ??
+  ReactPaginateModule;
 
 interface PaginationProps {
   pageCount: number;
